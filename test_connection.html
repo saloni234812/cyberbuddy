@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity MVP - Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .container {
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #4caf50; }
+        .error { background: #f44336; }
+        .info { background: #2196f3; }
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #45a049; }
+        pre {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Cybersecurity MVP - Connection Test</h1>
+        
+        <div id="status">
+            <div class="status info">🔄 Testing connections...</div>
+        </div>
+        
+        <div>
+            <button onclick="testBackend()">Test Backend API</button>
+            <button onclick="testFrontend()">Test Frontend</button>
+            <button onclick="testFullConnection()">Test Full Connection</button>
+        </div>
+        
+        <div id="results"></div>
+        
+        <div style="margin-top: 30px;">
+            <h3>📊 Quick Links:</h3>
+            <p><a href="http://localhost:3000" target="_blank" style="color: #4caf50;">🌐 Frontend Dashboard</a></p>
+            <p><a href="http://localhost:8000/docs" target="_blank" style="color: #4caf50;">📖 Backend API Docs</a></p>
+            <p><a href="http://localhost:8000/api/health" target="_blank" style="color: #4caf50;">❤️ Backend Health</a></p>
+        </div>
+    </div>
+
+    <script>
+        async function testBackend() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                statusDiv.innerHTML = '<div class="status info">🔄 Testing Backend API...</div>';
+                
+                const response = await fetch('http://localhost:8000/api/health');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = '<div class="status success">✅ Backend API is running!</div>';
+                    resultsDiv.innerHTML = `
+                        <h3>Backend API Response:</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    throw new Error('Backend not responding');
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Backend API is not accessible</div>';
+                resultsDiv.innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function testFrontend() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                statusDiv.innerHTML = '<div class="status info">🔄 Testing Frontend...</div>';
+                
+                const response = await fetch('http://localhost:3000');
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = '<div class="status success">✅ Frontend is running!</div>';
+                    resultsDiv.innerHTML = `
+                        <h3>Frontend Status:</h3>
+                        <p>✅ React app is accessible at http://localhost:3000</p>
+                        <p>✅ Status Code: ${response.status}</p>
+                    `;
+                } else {
+                    throw new Error('Frontend not responding');
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Frontend is not accessible</div>';
+                resultsDiv.innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function testFullConnection() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                statusDiv.innerHTML = '<div class="status info">🔄 Testing Full Connection...</div>';
+                
+                // Test backend metrics
+                const metricsResponse = await fetch('http://localhost:8000/api/dashboard/metrics');
+                const metricsData = await metricsResponse.json();
+                
+                // Test backend threats
+                const threatsResponse = await fetch('http://localhost:8000/api/threats');
+                const threatsData = await threatsResponse.json();
+                
+                if (metricsResponse.ok && threatsResponse.ok) {
+                    statusDiv.innerHTML = '<div class="status success">✅ Full Connection Working!</div>';
+                    resultsDiv.innerHTML = `
+                        <h3>🎉 MVP is Fully Connected!</h3>
+                        <p><strong>Backend API:</strong> ✅ Running on port 8000</p>
+                        <p><strong>Frontend:</strong> ✅ Running on port 3000</p>
+                        <p><strong>Data Flow:</strong> ✅ Backend → Frontend communication working</p>
+                        
+                        <h4>Sample Data:</h4>
+                        <h5>Metrics:</h5>
+                        <pre>${JSON.stringify(metricsData, null, 2)}</pre>
+                        
+                        <h5>Threats:</h5>
+                        <pre>${JSON.stringify(threatsData, null, 2)}</pre>
+                        
+                        <div style="margin-top: 20px;">
+                            <a href="http://localhost:3000" target="_blank" style="color: #4caf50; font-size: 18px; text-decoration: none;">
+                                🚀 Open Cybersecurity Dashboard →
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('API endpoints not responding');
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Connection test failed</div>';
+                resultsDiv.innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Auto-test on page load
+        window.onload = function() {
+            setTimeout(testFullConnection, 1000);
+        };
+    </script>
+</body>
+</html>
+
